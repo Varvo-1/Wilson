@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НА СКОЛЬКО ТЫ WILSON</title>
+<style>
+  :root{
+    --violet:#7c5cff;
+    --cyan:#22d3ee;
+    --pink:#f472b6;
+    --green:#22c55e;
+    --red:#ef4444;
+    --text:#eef1ff;
+    --muted:#8b93b8;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ height:100%; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:24px;
+    font-family:'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color:var(--text);
+    background:#080a13;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- ФОН ---------- */
+  .bg{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    overflow:hidden;
+    background:radial-gradient(circle at 50% 0%, #141a33 0%, #080a13 60%);
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:.5;
+    animation:float 20s ease-in-out infinite;
+    will-change:transform;
+  }
+  .blob.a{ width:540px; height:540px; background:#5b3cff; top:-180px; left:-140px; }
+  .blob.b{ width:480px; height:480px; background:#00c2a8; bottom:-200px; right:-150px; animation-delay:-7s; }
+  .blob.c{ width:400px; height:400px; background:#ff4d94; top:45%; left:65%; opacity:.3; animation-delay:-13s; }
+
+  @keyframes float{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%    { transform:translate(60px,-55px) scale(1.15); }
+    66%    { transform:translate(-55px,45px) scale(.92); }
+  }
+
+  /* ---------- СЦЕНА ---------- */
+  .stage{
+    width:min(94vw, 780px);
+    position:relative;
+    z-index:2;
+    transition: filter 0.1s;
+  }
+
+  /* Верхний бренд (скрыт на стартовом экране) */
+  .brand{
+    text-align:center;
+    font-size:clamp(16px, 3.2vw, 30px);
+    font-weight:900;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin:0 0 18px;
+    background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6,#a78bfa);
+    background-size:280% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:shine 9s linear infinite;
+    transition:opacity .4s ease, display .4s;
+    display: none; /* Скрыт по умолчанию, показываем в тесте */
+  }
+  @keyframes shine{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:280% 50%; }
+  }
+
+  /* ---------- КАРТОЧКА ---------- */
+  .card{
+    position:relative;
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.11);
+    border-radius:28px;
+    padding:clamp(20px, 4vw, 38px);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.1);
+    animation:cardIn .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateY(20px) scale(.98); }
+    to  { opacity:1; transform:none; }
+  }
+
+  /* ---------- СТАРТОВЫЙ ЭКРАН ---------- */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px 0;
+    gap: 25px;
+  }
+  
+  .intro-title {
+    font-size: clamp(32px, 7vw, 64px);
+    font-weight: 900;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6,#a78bfa);
+    background-size: 280% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .start-btn {
+    all: unset;
+    cursor: pointer;
+    padding: 20px 60px;
+    border-radius: 99px;
+    font-weight: 900;
+    font-size: clamp(18px, 3vw, 24px);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #0b0d17;
+    background: linear-gradient(90deg,#a78bfa,#22d3ee);
+    box-shadow: 0 14px 40px rgba(124,92,255,.42);
+    transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s, filter .25s;
+  }
+  .start-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 20px 50px rgba(124,92,255,.6);
+    filter: brightness(1.1);
+  }
+  .start-btn:active {
+    transform: scale(.97);
+  }
+
+  .intro-sub {
+    font-size: 11px;
+    letter-spacing: .25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* ---------- ВОПРОСЫ ---------- */
+  .progress{
+    height:6px;
+    border-radius:99px;
+    background:rgba(255,255,255,.1);
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .progress > span{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--violet), var(--cyan));
+    transition:width .7s cubic-bezier(.22,1,.36,1);
+  }
+
+  .q-num{
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:12px;
+    font-weight:700;
+  }
+
+  .q-text{
+    font-size:clamp(19px, 3.1vw, 27px);
+    line-height:1.32;
+    font-weight:700;
+    margin:0 0 24px;
+  }
+
+  .options{ display:grid; gap:12px; }
+
+  .opt{
+    all:unset;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    cursor:pointer;
+    padding:16px 20px;
+    border-radius:16px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);
+    font-size:clamp(15px, 2vw, 17px);
+    font-weight:600;
+    color:var(--text);
+    transition:transform .25s cubic-bezier(.22,1,.36,1),
+               background .25s, border-color .25s, box-shadow .25s, opacity .3s;
+    animation:optIn .5s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes optIn{
+    from{ opacity:0; transform:translateY(12px); }
+    to  { opacity:1; transform:none; }
+  }
+  .opt:hover{
+    transform:translateY(-3px) scale(1.012);
+    background:rgba(124,92,255,.18);
+    border-color:rgba(124,92,255,.55);
+    box-shadow:0 14px 34px rgba(124,92,255,.25);
+  }
+  .opt:active{ transform:scale(.985); }
+
+  .opt .dot{
+    width:11px; height:11px;
+    border-radius:50%;
+    background:rgba(255,255,255,.25);
+    flex:0 0 auto;
+    transition:.25s;
+  }
+  .opt:hover .dot{ background:#a78bfa; box-shadow:0 0 14px #7c5cff; }
+
+  .opt.correct{
+    background:rgba(34,197,94,.2);
+    border-color:var(--green);
+    box-shadow:0 0 0 1px var(--green) inset, 0 12px 34px rgba(34,197,94,.28);
+    animation:pop .45s cubic-bezier(.22,1,.36,1) both;
+  }
+  .opt.correct .dot{ background:var(--green); box-shadow:0 0 14px var(--green); }
+
+  .opt.wrong{
+    background:rgba(239,68,68,.18);
+    border-color:var(--red);
+    box-shadow:0 0 0 1px var(--red) inset, 0 12px 34px rgba(239,68,68,.28);
+    animation:shakeOpt .45s ease both;
+  }
+  .opt.wrong .dot{ background:var(--red); box-shadow:0 0 14px var(--red); }
+
+  .opt.dim{ opacity:.38; }
+
+  @keyframes pop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.035); } 100%{ transform:scale(1); } }
+  @keyframes shakeOpt{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-7px); }
+    50%{ transform:translateX(7px); }
+    75%{ transform:translateX(-4px); }
+  }
+
+  /* ---------- ПРОСЧЁТ ---------- */
+  .calc{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    padding:26px 0 10px;
+    text-align:center;
+  }
+  .calc-label{
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:700;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+
+  .calc-num{
+    font-size:clamp(46px, 10vw, 78px);
+    font-weight:900;
+    letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-variant-numeric:tabular-nums;
+  }
+  .calc-bar{
+    width:min(100%, 420px);
+    height:8px;
+    border-radius:99px;
+    background:rgba(255,255,255,.1);
+    overflow:hidden;
+  }
+  .calc-bar > span{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:99px;
+    background:linear-gradient(90deg,var(--violet),var(--cyan),var(--pink));
+    background-size:200% 100%;
+    animation:shine 2s linear infinite;
+  }
+
+  /* ---------- РЕЗУЛЬТАТ ---------- */
+  .result{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:6px;
+    padding:12px 0 4px;
+    animation:cardIn .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  .result-title{
+    margin:0;
+    font-size:clamp(30px, 8vw, 62px);
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    background:linear-gradient(90deg,#a78bfa,#22d3ee,#f472b6);
+    background-size:200% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:shine 6s linear infinite;
+  }
+  .result-sub{
+    font-size:9px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:700;
+    margin-bottom:22px;
+  }
+  .result-pct{
+    font-size:clamp(50px, 12vw, 96px);
+    font-weight:900;
+    line-height:1;
+    letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#ffffff,#a78bfa);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin-bottom:6px;
+  }
+  .result-verdict{
+    font-size:14px;
+    color:#b9c0e0;
+    max-width:420px;
+    line-height:1.5;
+    margin-bottom:26px;
+  }
+
+  .restart{
+    all:unset;
+    cursor:pointer;
+    padding:16px 38px;
+    border-radius:99px;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#0b0d17;
+    background:linear-gradient(90deg,#a78bfa,#22d3ee);
+    box-shadow:0 14px 40px rgba(124,92,255,.42);
+    transition:transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s, filter .25s;
+  }
+  .restart:hover{
+    transform:translateY(-3px) scale(1.03);
+    box-shadow:0 20px 50px rgba(124,92,255,.6);
+    filter:brightness(1.08);
+  }
+  .restart:active{ transform:scale(.97); }
+
+  /* ---------- ЭФФЕКТЫ (Нога / Отпечаток) ---------- */
+  #fx{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:6; 
+    overflow:hidden;
+    perspective: 1200px;
+  }
+
+  .falling-foot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 600px;
+    height: 600px;
+    margin-left: -300px;
+    margin-top: -300px;
+    will-change: transform, opacity;
+    z-index: 7;
+    transform-style: preserve-3d;
+  }
+
+  .falling-foot svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 30px rgba(0,0,0,0.8));
+  }
+
+  .footprint {
+    position: fixed;
+    left: 50%; 
+    top: 50%;
+    width: min(100vmin, 900px);
+    height: min(100vmin, 900px);
+    transform: translate(-50%, -50%) rotate(-20deg);
+    animation: stampIn 0.1s ease-out both;
+    z-index: 5;
+    pointer-events: none;
+    object-fit: contain;
+    mix-blend-mode: multiply; 
+    opacity: 0.9;
+    filter: contrast(1.2) brightness(0.7);
+  }
+
+  @keyframes stampIn {
+    from { transform: translate(-50%, -50%) rotate(-20deg) scale(1.15); opacity: 1; }
+    to   { transform: translate(-50%, -50%) rotate(-20deg) scale(1); opacity: 0.9; }
+  }
+
+  .camera-hit {
+    animation: cameraHit 0.6s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes cameraHit {
+    0% { transform: scale(1); filter: brightness(1); }
+    10% { transform: scale(1.15) translate(-15px, 15px); filter: brightness(1.6); }
+    20% { transform: scale(1.05) translate(15px, -15px); filter: brightness(1.2); }
+    30% { transform: scale(1.1) translate(-10px, -10px); filter: brightness(1.1); }
+    50% { transform: scale(1.05) translate(10px, 10px); filter: brightness(1); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  @media (max-width:520px){
+    body{ padding:14px; }
+    .card{ border-radius:22px; }
+    .falling-foot { width: 350px; height: 350px; margin-left: -175px; margin-top: -175px; }
+    .start-btn { padding: 18px 40px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg">
+    <div class="blob a"></div>
+    <div class="blob b"></div>
+    <div class="blob c"></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <!-- Верхний заголовок (появляется только во время вопросов) -->
+    <h1 class="brand" id="brand">ТЕСТ НА СКОЛЬКО ТЫ WILSON</h1>
+    <main class="card" id="card"></main>
+  </div>
+
+  <div id="fx"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= ПРЕДЗАГРУЗКА КАРТИНКИ ================= */
+  const footprintImgSrc = "footprint.png"; // Имя твоего файла
+  const imgPreload = new Image();
+  imgPreload.src = footprintImgSrc;
+
+  /* ================= ДАННЫЕ ================= */
+  const questions = [
+    { q: "Ты любишь кушать ?", options: ["Да", "Нет"], correct: 0 },
+    {
+      q: "В какую игру ты любишь играть",
+      options: ["Дота 2", "Раст", "Вар тандер"],
+      correct: 0,
+      id: "varthunder",
+      vtIndex: 2
+    },
+    { q: "Кого ты любишь хуесосить", options: ["Варво", "Varvo", "Солида"], correct: 0 },
+    { q: "Как тебя зовут", options: ["Костя", "Никита", "Жир"], correct: 0 },
+    { q: "Что нужно кушать", options: ["Пиццу", "Вся пища с белком", "Суп"], correct: 0 },
+    { q: "Ебать ты ...", options: ["Ебень", "Долбаёб", "Ебень ХО ХО ХО"], correct: 2 },
+    { q: "Какого персонажа в играх нужно попускать больше всех", options: ["Жуков из факторио", "Тинкера", "Никого"], correct: 0 }
+  ];
+
+  /* ================= 3D SVG ГРАФИКА ДЛЯ НОГИ ================= */
+  const fallingBootSVG = `
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="soleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4A4E58" />
+          <stop offset="30%" stop-color="#2A2E38" />
+          <stop offset="100%" stop-color="#0C0D12" />
+        </linearGradient>
+        <linearGradient id="leatherGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#333" />
+          <stop offset="100%" stop-color="#050505" />
+        </linearGradient>
+        <linearGradient id="highlightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.4)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+        </linearGradient>
+      </defs>
+      
+      <path d="M140,0 L260,0 L270,80 L130,80 Z" fill="url(#leatherGrad)" stroke="#000" stroke-width="2"/>
+      <path d="M120,60 L280,60 L290,160 L110,160 Z" fill="url(#leatherGrad)" stroke="#000" stroke-width="2"/>
+      
+      <path d="M90,140 C60,220 50,310 80,370 C110,400 290,400 320,370 C350,310 340,220 310,140 Z" fill="url(#soleGrad)" stroke="#000" stroke-width="5"/>
+      <path d="M100,150 C75,220 70,300 90,360 C110,380 130,380 140,370 C120,300 120,220 130,150 Z" fill="url(#highlightGrad)"/>
+      
+      <rect x="120" y="330" width="50" height="20" rx="5" fill="#080a13"/>
+      <rect x="180" y="330" width="50" height="20" rx="5" fill="#080a13"/>
+      <rect x="240" y="330" width="50" height="20" rx="5" fill="#080a13"/>
+      
+      <path d="M95,300 L305,300 L295,270 L105,270 Z" fill="#080a13"/>
+      <path d="M105,250 L295,250 L285,220 L115,220 Z" fill="#080a13"/>
+      
+      <path d="M130,200 L270,200 L270,160 L130,160 Z" fill="#080a13"/>
+      <circle cx="200" cy="180" r="30" fill="#3A3E48"/>
+      
+      <path d="M115,140 L285,140 L310,90 C310,40 270,-10 200,-10 C130,-10 90,40 90,90 Z" fill="#080a13"/>
+      <path d="M125,120 L185,120 L185,90 L125,90 Z" fill="#1A1C23"/>
+      <path d="M215,120 L275,120 L275,90 L215,90 Z" fill="#1A1C23"/>
+      
+      <path d="M90,140 C60,220 50,310 80,370 C110,400 290,400 320,370 C350,310 340,220 310,140 Z" fill="none" stroke="#000" stroke-width="8"/>
+    </svg>
+  `;
+
+  /* ================= ЭЛЕМЕНТЫ ================= */
+  const card   = document.getElementById("card");
+  const brand  = document.getElementById("brand");
+  const stage  = document.getElementById("stage");
+  const fx     = document.getElementById("fx");
+
+  /* ================= СОСТОЯНИЕ ================= */
+  let idx = 0;
+  let correctCount = 0;
+  let busy = false;
+  let footprintEl = null;
+
+  /* ================= УТИЛИТЫ ================= */
+  const esc = (s) => String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  function restartCardAnim() {
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "";
+  }
+
+  function shakeScreen() {
+    stage.classList.remove("camera-hit");
+    void stage.offsetWidth;
+    stage.classList.add("camera-hit");
+    setTimeout(() => stage.classList.remove("camera-hit"), 600);
+  }
+
+  /* ================= НОГА (УДАР В КАМЕРУ) ================= */
+  function singleKick() {
+    const foot = document.createElement("div");
+    foot.className = "falling-foot";
+    foot.innerHTML = fallingBootSVG;
+    fx.appendChild(foot);
+
+    foot.animate([
+      { transform: 'translateZ(-2000px) scale(0.1) rotateX(60deg) rotateY(-20deg)', opacity: 0, offset: 0 },
+      { transform: 'translateZ(-300px) scale(1.2) rotateX(20deg) rotateY(-5deg)', opacity: 1, offset: 0.4 },
+      { transform: 'translateZ(400px) scale(4) rotateX(0deg) rotateY(0deg)', opacity: 1, offset: 0.5 }, // УДАР
+      { transform: 'translateZ(-100px) scale(1.8) rotateX(-20deg) rotateY(10deg)', opacity: 0.8, offset: 0.6 },
+      { transform: 'translateZ(-2000px) scale(0.1) rotateX(-80deg) rotateY(20deg)', opacity: 0, offset: 1 }
+    ], {
+      duration: 2000, 
+      easing: "cubic-bezier(0.25, 1, 0.5, 1)",
+      fill: "forwards"
+    }).onfinish = () => foot.remove();
+
+    setTimeout(() => {
+      shakeScreen();
+    }, 1000);
+  }
+
+  function showFootprint() {
+    if (footprintEl) return;
+    
+    footprintEl = document.createElement("img");
+    footprintEl.className = "footprint";
+    footprintEl.src = footprintImgSrc;
+    footprintEl.alt = "Отпечаток";
+    
+    setTimeout(() => {
+      if (footprintEl) fx.appendChild(footprintEl);
+    }, 1000); 
+  }
+
+  function clearFootprint() {
+    if (footprintEl && footprintEl.parentNode) {
+      footprintEl.remove();
+    }
+    footprintEl = null;
+  }
+
+  /* ================= ЭКРАНЫ ================= */
+  function showIntro() {
+    // Сброс стейта
+    idx = 0;
+    correctCount = 0;
+    busy = false;
+    clearFootprint();
+    fx.innerHTML = "";
+    
+    // Скрываем верхний заголовок
+    brand.style.display = "none";
+
+    restartCardAnim();
+
+    // Рисуем стартовый экран
+    card.innerHTML = `
+      <div class="intro">
+        <h1 class="intro-title">НА СКОЛЬКО<br>ТЫ WILSON</h1>
+        <button class="start-btn" id="startBtn">НАЧАТЬ ТЕСТ</button>
+        <div class="intro-sub">ТЕСТ ИЗ 7 ВОПРОСОВ</div>
+      </div>
+    `;
+
+    // Обработчик кнопки старта
+    document.getElementById("startBtn").addEventListener("click", () => {
+      brand.style.display = ""; // Показываем заголовок
+      startQuiz();
+    });
+  }
+
+  function startQuiz() {
+    idx = 0;
+    correctCount = 0;
+    busy = false;
+    renderQuestion();
+  }
+
+  /* ================= ВОПРОСЫ ================= */
+  function renderQuestion() {
+    const q = questions[idx];
+    const progress = (idx / questions.length) * 100;
+
+    restartCardAnim();
+
+    card.innerHTML = `
+      <div class="progress"><span id="pbar"></span></div>
+      <div class="q-num">Вопрос ${idx + 1} из ${questions.length}</div>
+      <h2 class="q-text">${esc(q.q)}</h2>
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <button class="opt" data-i="${i}" style="animation-delay:${i * 80}ms">
+            <span class="dot"></span><span>${esc(opt)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+    requestAnimationFrame(() => {
+      const bar = document.getElementById("pbar");
+      if (bar) bar.style.width = progress + "%";
+    });
+
+    card.querySelectorAll(".opt").forEach(btn => {
+      btn.addEventListener("click", () => answer(Number(btn.dataset.i)));
+    });
+  }
+
+  function answer(chosen) {
+    if (busy) return;
+    busy = true;
+
+    const q = questions[idx];
+    const opts = card.querySelectorAll(".opt");
+
+    opts.forEach((btn, j) => {
+      btn.disabled = true;
+      if (j === q.correct)      btn.classList.add("correct");
+      else if (j === chosen)    btn.classList.add("wrong");
+      else                      btn.classList.add("dim");
+    });
+
+    if (chosen === q.correct) correctCount++;
+
+    const isVarThunder = (q.id === "varthunder" && chosen === q.vtIndex);
+
+    if (isVarThunder) {
+      singleKick();      
+      showFootprint();   
+    }
+
+    const delay = isVarThunder ? 3500 : 850; 
+
+    setTimeout(() => {
+      next();
+    }, delay);
+  }
+
+  function next() {
+    idx++;
+    busy = false;
+
+    if (idx >= questions.length) {
+      showCalculating();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  /* ================= ПРОСЧЁТ ================= */
+  function showCalculating() {
+    const percent = Math.round((correctCount / questions.length) * 100);
+
+    restartCardAnim();
+
+    card.innerHTML = `
+      <div class="calc">
+        <div class="calc-label">Просчёт результатов</div>
+        <div class="calc-num" id="calcNum">0%</div>
+        <div class="calc-bar"><span id="calcBar"></span></div>
+      </div>
+    `;
+
+    const numEl = document.getElementById("calcNum");
+    const barEl = document.getElementById("calcBar");
+
+    const duration = 1650;
+    const t0 = performance.now();
+
+    function tick(t) {
+      const p = Math.min(1, (t - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+
+      numEl.textContent = Math.round(percent * eased) + "%";
+      barEl.style.width = (eased * 100) + "%";
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        setTimeout(() => showResult(percent), 430);
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* ================= РЕЗУЛЬТАТ ================= */
+  function showResult(percent) {
+    brand.style.opacity = "0";
+    setTimeout(() => { brand.style.display = "none"; }, 380);
+
+    let verdict;
+    if (percent === 100)      verdict = "Идеально. Ты — эталонный WILSON.";
+    else if (percent >= 70)   verdict = "Почти WILSON, но Варво всё ещё сомневается.";
+    else if (percent >= 40)   verdict = "Слабовато. Варво недоволен.";
+    else                      verdict = "Это провал. Ты не WILSON.";
+
+    restartCardAnim();
+
+    card.innerHTML = `
+      <div class="result">
+        <h1 class="result-title">ТЫ WILSON.</h1>
+        <div class="result-sub">По мнению Варво</div>
+        <div class="result-pct" id="resultPct">0%</div>
+        <div class="result-verdict">${esc(verdict)}</div>
+        <button class="restart" id="restartBtn">Начать заново</button>
+      </div>
+    `;
+
+    const pctEl = document.getElementById("resultPct");
+    const dur = 1100;
+    const t0 = performance.now();
+
+    function countUp(t) {
+      const p = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      pctEl.textContent = Math.round(percent * eased) + "%";
+      if (p < 1) requestAnimationFrame(countUp);
+    }
+    requestAnimationFrame(countUp);
+
+    // Кнопка "Начать заново" возвращает на стартовый экран
+    document.getElementById("restartBtn")
+      .addEventListener("click", showIntro);
+  }
+
+  /* ================= ИНИЦИАЛИЗАЦИЯ ================= */
+  // При загрузке страницы показываем стартовый экран
+  showIntro();
+})();
+</script>
+</body>
+</html>
